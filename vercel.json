@@ -1,10 +1,9 @@
 {
-  "rewrites": [
-    { "source": "/registration/countries", "destination": "/api/registration/countries" },
-    { "source": "/registration/check", "destination": "/api/registration/check" },
-    { "source": "/registration/submit", "destination": "/api/registration/submit" },
-    { "source": "/sign", "destination": "/api/sign" },
-    { "source": "/mail", "destination": "/api/mail" },
-    { "source": "/render-pdf", "destination": "/api/render-pdf" }
-  ]
+  "builds": [{ "src": "api/index.py", "use": "@vercel/python" }],
+  "routes": [
+    { "src": "/api/(.*)", "dest": "api/index.py" },
+    { "src": "/registration/(.*)", "dest": "api/index.py" },
+    { "src": "/(sign|mail|render-pdf)", "dest": "api/index.py" },
+    { "src": "/(.*)", "dest": "/$1" }
+  ],
 }
