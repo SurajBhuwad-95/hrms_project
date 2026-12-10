@@ -24,9 +24,12 @@ ASSETS = {
     "/Appointment_Template.docx": "Appointment_Template.docx",
     "/vendor/supabase.js": "node_modules/@supabase/supabase-js/dist/umd/supabase.js",
     "/vendor/pizzip.js": "node_modules/pizzip/dist/pizzip.min.js",
+    "/vendor/pizzip.min.js": "node_modules/pizzip/dist/pizzip.min.js",
     "/vendor/docxtemplater.js": "node_modules/docxtemplater/build/docxtemplater.js",
     "/vendor/mammoth.js": "node_modules/mammoth/mammoth.browser.min.js",
+    "/vendor/mammoth.browser.min.js": "node_modules/mammoth/mammoth.browser.min.js",
     "/vendor/purify.js": "node_modules/dompurify/dist/purify.min.js",
+    "/vendor/purify.min.js": "node_modules/dompurify/dist/purify.min.js",
 }
 MIME_TYPES = {
     ".html": "text/html; charset=utf-8",
