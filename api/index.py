@@ -1,6 +1,7 @@
 """Vercel entrypoint for the Mustard HR Portal server-side operations."""
 import json
-from flask import Flask, Response, jsonify, request
+from flask import Flask, Response, jsonify, request, send_from_directory
+from pathlib import Path
 
 from letter_mail import DeliveryError, dispatch_letter_mail
 from letter_sign import sign_letter
@@ -8,6 +9,20 @@ from pdf_render import convert_docx, RenderError
 from registration import countries, submit_registration, verify_invite, MAX_BODY, UPLOADS
 
 app = Flask(__name__)
+ROOT = Path(__file__).resolve().parent.parent
+
+@app.get("/")
+def home():
+    return send_from_directory(ROOT, "index.html")
+
+@app.get("/<path:asset>")
+def static_asset(asset):
+    if asset.startswith(("api/", ".")):
+        return jsonify(error="Not found."), 404
+    candidate = ROOT / asset
+    if candidate.is_file():
+        return send_from_directory(ROOT, asset)
+    return jsonify(error="Not found."), 404
 
 def error_response(error):
     return jsonify(error=str(error)), getattr(error, "status", 502)
