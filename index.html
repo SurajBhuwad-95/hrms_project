@@ -22,4 +22,10 @@ html.dark body{background:radial-gradient(ellipse at 0 0,#332064 0,transparent 4
 <style>
 html.dark body,html.dark main{color:#f7f2ff}html.dark main>header p,html.dark .section-subtitle,html.dark .candidate-card p,html.dark .candidate-card small{color:#cfc4e8}html.dark h2,html.dark h3,html.dark label,html.dark th,html.dark td,html.dark strong{color:#f7f2ff}html.dark .candidate-card .eyebrow{color:#cbbde7}html.dark .searchbar{background:#211936}html.dark .searchbar input::placeholder{color:#a99bc7}html.dark .candidate-card{background:#211936}html.dark .candidate-card h3{color:#fff}html.dark .pipeline-status.ready{background:#e3d0ff;color:#432083}html.dark .pipeline-status.invite{background:#ffe1a5;color:#6b3e00}html.dark .pipeline-status.signature{background:#c8d9ff;color:#1c438f}html.dark .pipeline-status.completed{background:#bfe8d8;color:#075b43}html.dark .pipeline-status.draft{background:#e3d9ee;color:#463556}html.dark .card:nth-child(1),html.dark .card:nth-child(4){color:#fff}html.dark .card:nth-child(2),html.dark .card:nth-child(3){color:#f7f2ff}html.dark .card:nth-child(2) strong,html.dark .card:nth-child(3) strong{color:#fff}html.dark .filter-chips .chip{color:#e9ddff}html.dark .filter-chips .chip.active{color:#fff}html.dark .toolbar-actions button,html.dark .searchbar button{color:#f5edff}html.dark .toolbar-actions button:hover,html.dark .searchbar button:hover{color:#fff}
 </style>
-<style>.advanced-filters{display:grid!important}</style></html>
+<style>.advanced-filters{display:grid!important}</style>
+<style>
+body{overflow-x:hidden}main{min-width:0}.cards,.candidate-grid{min-width:0}
+@media(max-width:1600px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.candidate-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){body{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.candidate-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.cards{grid-template-columns:1fr}.toolbar-actions{width:100%}.toolbar-actions .primary{flex:1}.filter-chips{overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px}}
+</style></html>
