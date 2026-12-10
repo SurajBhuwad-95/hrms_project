@@ -23,7 +23,8 @@ let db,
   docs = [],
   audit = [],
   page = "Dashboard",
-  editing = null;
+  editing = null,
+  recordMode = "grid";
 const types = ["Offer", "Appointment"],
   fields = [
     ["name", "Candidate Full Name"],
@@ -163,14 +164,22 @@ function dashboard() {
     ]
       .map(([k, v]) => `<div class="card">${k}<strong>${v}</strong></div>`)
       .join("") +
-    '</div><section><div class="toolbar"><h2>Candidate records</h2><button class="primary" onclick="bulk()">Generate selected letters</button></div><div class="fields"><input id="search" placeholder="Name, email or employee ID" oninput="filterRows()"><input id="datefilter" type="date" onchange="filterRows()">' +
+    '</div><section class="pipeline"><div class="toolbar"><div><h2>Candidate pipeline</h2><p class="section-subtitle">Find candidates, see where they stand, and take the next action.</p></div><div class="toolbar-actions"><button class="primary" onclick="bulk()">Generate selected letters</button><button onclick="recordMode=\'list\';filterRows()">List</button><button class="mode-active" onclick="recordMode=\'grid\';filterRows()">Grid</button></div></div><div class="searchbar"><input id="search" placeholder="⌕  Search candidate name, ID, or role" oninput="filterRows()"><button onclick="document.querySelector(\'.advanced-filters\').classList.toggle(\'open\')">Filters</button><button class="primary" onclick="filterRows()">Search</button></div><div class="filter-chips"><button class="chip active" onclick="setFollowup(\'\')">All candidates</button><button class="chip" onclick="setFollowup(\'ready\')">Ready for review</button><button class="chip" onclick="setFollowup(\'invite\')">Invite sent</button><button class="chip" onclick="setFollowup(\'signature\')">Awaiting signature</button><button class="chip" onclick="setFollowup(\'completed\')">Completed</button></div><div class="fields advanced-filters"><input id="datefilter" type="date" onchange="filterRows()">' +
     ["designation", "department", "recruiter"]
       .map(
         (k) =>
           `<select id="f_${k}" onchange="filterRows()"><option value="">All ${k}s</option>${[...new Set(rows.map((r) => r.details[k]).filter(Boolean))].map((v) => `<option>${esc(v)}</option>`).join("")}</select>`,
       )
-      .join("") +
+    .join("") +
     '<select id="followup" aria-label="Candidate follow-up" onchange="filterRows()"><option value="">All candidates</option><option value="signature">Awaiting signature</option><option value="acceptance">Offer acceptance pending</option><option value="expired">Offer deadline passed</option></select></div><div id="records"></div></section>';
+  filterRows();
+}
+
+function setFollowup(value) {
+  const select = $("followup");
+  if (select) select.value = value === "ready" || value === "invite" || value === "completed" ? "" : value;
+  document.querySelectorAll(".filter-chips .chip").forEach((chip) => chip.classList.remove("active"));
+  [...document.querySelectorAll(".filter-chips .chip")].find((chip) => chip.textContent.trim().toLowerCase().includes(value === "signature" ? "awaiting" : value || "all candidates"))?.classList.add("active");
   filterRows();
 }
 
@@ -215,16 +224,29 @@ function filterRows() {
         (k) => !$("f_" + k).value || r.details[k] === $("f_" + k).value,
       ),
   );
-  $("records").innerHTML =
-    '<div class="scroll"><table><tr><th></th><th>Candidate</th><th>Designation</th><th>Offer</th><th>Appointment</th><th>Actions</th></tr>' +
-    rs
-      .map(
-        (r) =>
-          `<tr><td><input type="checkbox" class="pick" value="${r.id}"></td><td><b>${esc(r.details.name)}</b><br><small>${esc(r.id)}<br>${esc(r.details.email)}</small></td><td>${esc(r.details.designation)}</td><td>${status(latest(r.id, "Offer"))}</td><td>${status(latest(r.id, "Appointment"))}</td><td><button onclick="openCandidate('${r.id}')">Open</button></td></tr>`,
-      )
-      .join("") +
-    "</table></div>" +
-    (!rs.length ? "<p>No candidate records.</p>" : "");
+  const cardStatus = (r) => {
+    const offer = latest(r.id, "Offer");
+    const appointment = latest(r.id, "Appointment");
+    if (r.review_status === "Onboarded" || appointment?.status === "Signed") return ["Completed", "completed"];
+    if (offer?.status === "Awaiting signature") return ["Candidate signature due", "signature"];
+    if (r.review_status === "Offer Accepted") return ["Ready for review", "ready"];
+    if (r.review_status === "Registration Submitted" || r.review_status === "Documents Under Verification") return ["Ready for review", "ready"];
+    if (offer?.released_at) return ["Invite sent", "invite"];
+    return ["Draft", "draft"];
+  };
+  const visible = rs.filter((r) => {
+    const [label] = cardStatus(r);
+    const chip = document.querySelector(".filter-chips .chip.active")?.textContent?.trim();
+    return !chip || chip === "All candidates" || label === chip || (chip === "Awaiting signature" && label === "Candidate signature due");
+  });
+  if (recordMode === "grid") {
+    $("records").innerHTML = visible.length ? '<div class="candidate-grid">' + visible.map((r) => {
+      const [label, tone] = cardStatus(r);
+      return `<article class="candidate-card"><div class="candidate-avatar">${esc((r.details.name || "?").slice(0, 1).toUpperCase())}</div><p class="eyebrow">${esc(r.details.designation || "Candidate")}</p><h3>${esc(r.details.name)}</h3><p>${esc(r.details.employment || "Permanent")}</p><span class="pipeline-status ${tone}">${esc(label)}</span><div class="candidate-action"><button onclick="openCandidate('${r.id}')">${label === "Completed" ? "View signed PDF" : label === "Ready for review" ? "Review documents" : label === "Invite sent" ? "Send reminder" : "Open candidate record"}</button><small>${esc(r.details.email || "")}</small></div><input type="checkbox" class="pick card-pick" value="${r.id}" aria-label="Select ${esc(r.details.name)}"></article>`;
+    }).join("") + "</div>" : "<p>No candidate records.</p>";
+  } else {
+    $("records").innerHTML = '<div class="scroll"><table><tr><th></th><th>Candidate</th><th>Designation</th><th>Offer</th><th>Appointment</th><th>Actions</th></tr>' + visible.map((r) => `<tr><td><input type="checkbox" class="pick" value="${r.id}"></td><td><b>${esc(r.details.name)}</b><br><small>${esc(r.id)}<br>${esc(r.details.email)}</small></td><td>${esc(r.details.designation)}</td><td>${status(latest(r.id, "Offer"))}</td><td>${status(latest(r.id, "Appointment"))}</td><td><button onclick="openCandidate('${r.id}')">Open</button></td></tr>`).join("") + "</table></div>" + (!visible.length ? "<p>No candidate records.</p>" : "");
+  }
 }
 
 function candidateForm() {
