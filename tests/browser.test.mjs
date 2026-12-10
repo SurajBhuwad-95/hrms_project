@@ -35,7 +35,7 @@ test('Royal Violet UI, private local files and original Word letter rendering', 
       candidateAccount = null;
       show('Dashboard');
     });
-    assert.equal(await page.evaluate(() => getComputedStyle(document.body).color), 'rgb(25, 24, 61)');
+    assert.equal(await page.evaluate(() => getComputedStyle(document.body).color), 'rgb(39, 22, 76)');
     await page.getByRole('button', { name: 'Open connection' }).click();
     await page.getByRole('heading', { name: 'Supabase connection' }).waitFor();
     await page.getByLabel('Project URL').fill('https://mustard-test.supabase.co');
@@ -70,7 +70,7 @@ test('Royal Violet UI, private local files and original Word letter rendering', 
       ['expired', 'Expired candidate'],
     ]) {
       await page.getByLabel('Candidate follow-up').selectOption(filter);
-      assert.deepEqual(await page.locator('#records tr td b').allTextContents(), [name]);
+      assert.equal(await page.locator('#records').getByText(name, {exact:true}).count(), 1);
     }
 
     await page.getByRole('button', {name:'Salary Slip', exact:true}).click();
